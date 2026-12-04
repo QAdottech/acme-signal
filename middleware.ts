@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { safeReturnPath } from "@/lib/safe-path";
+import { isMarketingPath } from "@/lib/i18n/config";
 
 const BASIC_AUTH_USERNAME = "username";
 const BASIC_AUTH_PASSWORD = "p4ssw0rd";
@@ -19,6 +20,11 @@ const publicRoutes = [
 /** Crawl / QA sandbox + robots (must not redirect to login). */
 function isPublicCrawlPath(pathname: string) {
   return pathname === "/robots.txt" || pathname.startsWith("/bot-test");
+}
+
+// The public, localized marketing site (/en, /sv, /pl and their sub-pages).
+function isPublicMarketingPath(pathname: string) {
+  return isMarketingPath(pathname);
 }
 
 // Routes that authenticated users should be redirected away from
@@ -70,7 +76,9 @@ export function middleware(request: NextRequest) {
 
   // Check if current path is public
   const isPublicRoute =
-    publicRoutes.includes(pathname) || isPublicCrawlPath(pathname);
+    publicRoutes.includes(pathname) ||
+    isPublicCrawlPath(pathname) ||
+    isPublicMarketingPath(pathname);
 
   // Check if current path is an auth page (login)
   const isAuthRoute = authRoutes.includes(pathname);

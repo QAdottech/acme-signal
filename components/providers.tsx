@@ -9,6 +9,7 @@ import { Toaster } from "sonner";
 import { ensureCurrentSeedData } from "@/lib/demo-data";
 import { applyDemoUrlParams } from "@/lib/demo-url";
 import { ConfirmProvider } from "@/components/confirm-dialog";
+import { isMarketingPath } from "@/lib/i18n/config";
 
 // Runs on the client before any page reads seeded data from localStorage.
 ensureCurrentSeedData();
@@ -34,6 +35,11 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (applyDemoUrlParams()) window.location.reload();
   }, [pathname]);
+
+  // The localized marketing site brings its own header and footer.
+  if (pathname && isMarketingPath(pathname)) {
+    return <>{children}</>;
+  }
 
   const isPublicRoute = !pathname || publicRoutes.includes(pathname);
 
