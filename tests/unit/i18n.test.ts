@@ -65,17 +65,20 @@ describe("locale routing", () => {
   it("recognizes locales and marketing paths", () => {
     expect(isLocale("sv")).toBe(true);
     expect(isLocale("de")).toBe(false);
-    expect(isMarketingPath("/pl/pricing")).toBe(true);
+    expect(isMarketingPath("/public/pl/pricing")).toBe(true);
+    expect(isMarketingPath("/public")).toBe(true);
+    expect(isMarketingPath("/pl/pricing")).toBe(false);
+    expect(isMarketingPath("/public/de")).toBe(false);
     expect(isMarketingPath("/people")).toBe(false);
     expect(isMarketingPath("/")).toBe(false);
   });
 
   it("switches locale while keeping the page", () => {
-    expect(switchLocalePath("/en/pricing", "sv")).toBe("/sv/pricing");
-    expect(switchLocalePath("/pl", "en")).toBe("/en");
+    expect(switchLocalePath("/public/en/pricing", "sv")).toBe("/public/sv/pricing");
+    expect(switchLocalePath("/public/pl", "en")).toBe("/public/en");
   });
 
-  it.each(["/en", "/sv", "/pl", "/en/pricing", "/sv/security", "/pl/contact"])(
+  it.each(["/public", "/public/en", "/public/sv", "/public/pl", "/public/en/pricing", "/public/sv/security", "/public/pl/contact"])(
     "serves %s to anonymous visitors without a login redirect",
     (path) => {
       const response = middleware(new NextRequest(`http://localhost:3100${path}`));

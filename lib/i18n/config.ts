@@ -28,19 +28,23 @@ export const marketingPages = [
 ] as const;
 export type MarketingPage = (typeof marketingPages)[number];
 
+/** All marketing routes live under this prefix, e.g. /public/en/about. */
+export const MARKETING_BASE = "/public";
+
 export function localePath(locale: Locale, page: MarketingPage | string = ""): string {
-  return page ? `/${locale}/${page}` : `/${locale}`;
+  return page ? `${MARKETING_BASE}/${locale}/${page}` : `${MARKETING_BASE}/${locale}`;
 }
 
 /** Is this pathname one of the public, localized marketing pages? */
 export function isMarketingPath(pathname: string): boolean {
-  const [, first] = pathname.split("/");
-  return isLocale(first);
+  const [, base, locale] = pathname.split("/");
+  return base === MARKETING_BASE.slice(1) && (locale === undefined || locale === "" || isLocale(locale));
 }
 
 /** Swap the locale of a marketing pathname, keeping the page. */
 export function switchLocalePath(pathname: string, next: Locale): string {
   const parts = pathname.split("/").filter(Boolean);
+  if (parts[0] === MARKETING_BASE.slice(1)) parts.shift();
   if (isLocale(parts[0])) parts.shift();
-  return `/${[next, ...parts].join("/")}`;
+  return `${MARKETING_BASE}/${[next, ...parts].join("/")}`;
 }
