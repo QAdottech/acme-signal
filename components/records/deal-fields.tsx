@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { AttributeRow, AttributeSection, InlineText } from "@/components/record-page/attributes";
 import { CompanyChip, OwnerCell, StageCell } from "@/components/record-table/cells";
-import { formatDealValue, withStage } from "@/lib/dealData";
+import { formatDealValue, formatDealValueInput, parseDealValue, withStage } from "@/lib/dealData";
 import { formatDate, formatRelative } from "@/lib/format";
 import { DEAL_TAGS, tagStyle } from "@/lib/tags";
 import type { Deal } from "@/types/deal";
@@ -55,10 +55,9 @@ export function DealFields({
         <AttributeRow icon={DollarSign} label="Value">
           <InlineText
             label="Value"
-            type="number"
-            value={String(deal.value)}
-            format={(value) => <span className="font-medium">{formatDealValue(Number(value))}</span>}
-            onSave={(value) => onChange({ ...deal, value: Math.max(0, Number(value) || 0) }, "Value updated")}
+            value={formatDealValueInput(deal.value)}
+            format={() => <span className="font-medium">{formatDealValue(deal.value)}</span>}
+            onSave={(value) => onChange({ ...deal, value: parseDealValue(value) }, "Value updated")}
           />
         </AttributeRow>
         <AttributeRow icon={Percent} label="Probability">

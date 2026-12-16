@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import type { Deal } from "@/types/deal";
 import type { Organization, DealStage } from "@/types/organization";
 import { getOrganizations } from "@/lib/organizationData";
+import { parseDealValue } from "@/lib/dealData";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -99,7 +100,7 @@ export function AddDealModal({
     onAdd({
       title,
       organizationId,
-      value: Number(value),
+      value: parseDealValue(value),
       currency: "USD",
       stage,
       expectedCloseDate,
@@ -195,11 +196,12 @@ export function AddDealModal({
               </Label>
               <Input
                 id="deal-value"
-                type="number"
+                type="text"
+                inputMode="decimal"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 className="col-span-3"
-                placeholder="50000"
+                placeholder="50,000"
                 required
               />
             </div>

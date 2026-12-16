@@ -365,6 +365,30 @@ export function formatDealValue(value: number, currency: string = "USD"): string
   return `$${value}`;
 }
 
+/**
+ * Display a raw deal value in an input with thousands separators: 75000 → "75,000".
+ */
+export function formatDealValueInput(value: number | string): string {
+  const digits = String(value).replace(/[^\d]/g, "");
+  if (!digits) return "";
+  return Number(digits).toLocaleString("en-US");
+}
+
+/**
+ * Parse what a user typed in a deal value field. Accepts plain numbers,
+ * thousands separators and k/m shorthand: "75000", "75,000", "$75k", "1.2m".
+ */
+export function parseDealValue(input: string): number {
+  const cleaned = input.trim().toLowerCase().replace(/[$\s]/g, "");
+  if (!cleaned) return 0;
+  if (/^\d+$/.test(cleaned)) return Number(cleaned);
+  const suffix = cleaned.slice(-1);
+  const multiplier = suffix === "k" ? 1_000 : suffix === "m" ? 1_000_000 : 1;
+  const amount = parseFloat(cleaned.slice(0, -1).replace(/,/g, ""));
+  if (Number.isNaN(amount)) return 0;
+  return Math.max(0, Math.round(amount * multiplier));
+}
+
 export function getTotalPipelineValue(): number {
   const pipelineStages: DealStage[] = ["New", "Lead", "Qualified", "Proposal", "Negotiation"];
   return getDeals()
